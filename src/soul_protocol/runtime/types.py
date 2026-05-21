@@ -399,6 +399,14 @@ class MemoryEntry(BaseModel):
     archived: bool = False  # True when memory has been compressed into a ConversationArchive
     # F1 progressive disclosure — runtime-only marker, never persisted
     is_summarized: bool = False  # Runtime marker: True when content replaced with abstract
+    # #247 — Per-query recall score. Runtime-only: set by RecallEngine.recall()
+    # to the entry's ACT-R activation score for the query that surfaced it,
+    # so callers (and `soul recall --json`) can see why a result ranked where
+    # it did. ``exclude=True`` keeps this query-dependent value out of the
+    # serialized .soul file — it is meaningless without a query and would go
+    # stale the moment the entry is recalled again. None when the entry was
+    # not produced by a recall (e.g. listed via entries()/facts()).
+    recall_score: float | None = Field(default=None, exclude=True)
     # Move 5 PR-A — RBAC/ABAC scope tags. Empty list = no scope assigned
     # (visible to any caller). Hierarchical glob: "org:sales:*" matches
     # "org:sales:leads". Filtered at retrieval time before results reach
